@@ -1,4 +1,3 @@
-```markdown
 <div align="center">
 
 <!-- Animated Wave Header Banner -->
@@ -90,62 +89,3 @@ flowchart LR
     style D fill:#1e293b,stroke:#94a3b8,stroke-width:1px,color:#cbd5e1
     style E fill:#1e1b4b,stroke:#818cf8,stroke-width:1px,color:#e0e7ff
     style F fill:#0f172a,stroke:#f59e0b,stroke-width:1px,color:#fef3c7
-
-```
-
----
-
-### `// QUICK INSTALL`
-
-1. Head over to **[Releases → v1.0.0](https://www.google.com/url?sa=E&source=gmail&q=https://github.com/Horizon1619/LifeOS/releases/latest)** and grab `LifeOS.apk`.
-2. Open the APK on your Android device and allow **Install from unknown sources** if prompted.
-3. Launch **LifeOS** — the top-right status indicator will glow green (`SQLite Active`).
-
----
-
-#### Prerequisites
-
-* **Node.js** `v20+`
-* **Android Studio** with Android SDK (`API 36`)
-
-#### Build Workflow
-
-```bash
-# 1. Install dependencies
-npm install
-
-# 2. Run local browser preview
-npm run dev
-
-# 3. Bundle web assets with Vite & sync native Android project
-npm run android
-
-# 4. Launch Android Studio to compile APK or run on device
-npx cap open android
-
-```
-
-#### Directory Layout
-
-```text
-LifeOS/
-├── android/                  # Native Android project (MainActivity.java, Gradle)
-├── www/
-│   ├── index.html            # Dark-glassmorphic LifeOS command dashboard
-│   ├── lifeos-db.js          # SQLite connection manager, schema & migration engine
-│   ├── sw.js                 # Offline-first Service Worker cache
-│   ├── hostelkhata/          # Expense tracker workspace
-│   └── calories/             # Calorie & macro deficit tracker workspace
-├── capacitor.config.json     # Capacitor runtime config
-└── vite.config.mjs           # Multi-page production bundler config
-
-```
-
----
-
-### `// CREDITS & AI DISCLOSURE`
-
-> Built and engineered by **[Horizon1619](https://www.google.com/search?q=https://github.com/Horizon1619)**.
-> *AI assistance was utilized during development for UI/UX styling, native SQLite bridge architecture, Capacitor Android configuration, and performance optimization.*
-
-```
