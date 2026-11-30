@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#090d16">
+  <title>LifeOS</title>
+  <style>
+    :root {
+      --bg: #090d16;
+      --surface: rgba(22, 30, 48, 0.72);
+      --surface-elevated: rgba(30, 41, 66, 0.85);
+      --border: rgba(148, 163, 184, 0.14);
+      --border-highlight: rgba(129, 140, 248, 0.4);
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --indigo: #6366f1;
+      --indigo-soft: rgba(99, 102, 241, 0.16);
+      --emerald: #10b981;
+      --emerald-soft: rgba(16, 185, 129, 0.16);
+      --amber: #f59e0b;
+      --rose: #f43f5e;
+      --spring: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100dvh;
+      background:
+        radial-gradient(circle at 12% 0%, rgba(99, 102, 241, 0.2) 0%, transparent 46%),
+        radial-gradient(circle at 90% 18%, rgba(16, 185, 129, 0.15) 0%, transparent 44%),
+        var(--bg);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      touch-action: manipulation;
+      user-select: none;
+      overflow-x: hidden;
+    }
+
+    @keyframes riseIn {
+      0% {
+        opacity: 0;
+        transform: translateY(16px) scale(0.985);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.65; transform: scale(0.92); }
+    }
+
+    .anim-in {
+      opacity: 0;
+      animation: riseIn 0.52s var(--spring) forwards;
+      animation-delay: var(--delay, 0ms);
+    }
+
+    .container {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: calc(env(safe-area-inset-top, 16px) + 18px) 18px calc(env(safe-area-inset-bottom, 20px) + 32px);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #6366f1, #10b981);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 8px 22px rgba(99, 102, 241, 0.34);
+      flex-shrink: 0;
+      transition: transform 0.25s var(--spring);
+    }
+
+    .logo-badge:active {
+      transform: scale(0.92) rotate(-4deg);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+    }
+
+    .brand .date-sub {
+      margin: 3px 0 0;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .db-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      backdrop-filter: blur(12px);
+    }
+
+    .db-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--amber);
+      box-shadow: 0 0 8px var(--amber);
+      animation: pulseGlow 1.6s ease-in-out infinite;
+      transition: background 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .db-dot.ready {
+      background: var(--emerald);
+      box-shadow: 0 0 9px var(--emerald);
+      animation: none;
+    }
+
+    /* Quick Summary Strip */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .stat-tile {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 15px;
+      backdrop-filter: blur(16px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      transition: transform 0.2s var(--spring), border-color 0.25s ease;
+    }
+
+    .stat-tile:active {
+      transform: scale(0.975);
+    }
+
+    .stat-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-secondary);
+    }
+
+    .stat-value {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat-foot {
+      font-size: 12px;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    /* Section Title */
+    .section-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin: 2px 2px -4px;
+    }
+
+    /* App Module Cards */
+    .app-card {
+      display: block;
+      text-decoration: none;
+      color: inherit;
+      background: linear-gradient(160deg, var(--surface-elevated), var(--surface));
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 18px;
+      backdrop-filter: blur(18px);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
+      transition: transform 0.22s var(--spring), border-color 0.22s ease, box-shadow 0.22s ease;
+    }
+
+    .app-card:active {
+      transform: scale(0.972);
+      border-color: var(--border-highlight);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .card-identity {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .app-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .app-icon.indigo {
+      background: var(--indigo-soft);
+      color: #818cf8;
+      border: 1px solid rgba(99, 102, 241, 0.28);
+    }
+
+    .app-icon.emerald {
+      background: var(--emerald-soft);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.28);
+    }
+
+    .card-identity h2 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .card-identity p {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .open-chip {
+      width: 34px;
+      height: 34px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.06);
+      display: grid;
+      place-items: center;
+      color: var(--text-primary);
+      flex-shrink: 0;
+      transition: transform 0.2s var(--spring), background 0.2s ease;
+    }
+
+    .app-card:active .open-chip {
+      transform: translateX(3px);
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .card-metrics {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .mini-stat span {
+      display: block;
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-bottom: 3px;
+    }
+
+    .mini-stat strong {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .progress-wrap {
+      margin-top: 14px;
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .progress-track {
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #10b981, #34d399);
+      transition: width 0.65s var(--spring);
+    }
+
+    .progress-fill.over {
+      background: linear-gradient(90deg, #f59e0b, #f43f5e);
+    }
+
+    .recent-pill {
+      margin-top: 12px;
+      padding: 9px 12px;
+      border-radius: 12px;
+      background: rgba(9, 13, 22, 0.55);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+    }
+
+    .recent-pill .label {
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .recent-pill .val {
+      font-weight: 700;
+      color: #a5b4fc;
+      flex-shrink: 0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* 7-Day Pulse Cards */
+    .pulse-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 16px 18px;
+      backdrop-filter: blur(16px);
+      transition: transform 0.2s var(--spring), border-color 0.25s ease;
+    }
+
+    .pulse-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      gap: 8px;
+    }
+
+    .pulse-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    .pulse-dot.indigo {
+      background: #818cf8;
+      box-shadow: 0 0 8px rgba(129, 140, 248, 0.6);
+    }
+
+    .pulse-dot.emerald {
+      background: #34d399;
+      box-shadow: 0 0 8px rgba(52, 211, 153, 0.6);
+    }
+
+    .pulse-head h3 {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .pulse-head span {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .bars-row {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 8px;
+      align-items: end;
+      height: 76px;
+    }
+
+    .bar-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      height: 100%;
+      justify-content: flex-end;
+    }
+
+    .bar-val {
+      font-size: 9px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+      opacity: 0.9;
+    }
+
+    .bar-stick {
+      width: 100%;
+      max-width: 24px;
+      height: 6px;
+      min-height: 6px;
+      border-radius: 7px;
+      background: rgba(148, 163, 184, 0.16);
+      transition: height 0.65s var(--spring), background 0.3s ease, transform 0.2s var(--spring);
+      transform-origin: bottom;
+    }
+
+    .bar-col:active .bar-stick {
+      transform: scaleY(1.08);
+    }
+
+    /* Spend Pulse Bar Colors */
+    .bar-stick.spend-active {
+      background: linear-gradient(180deg, #818cf8, #4f46e5);
+    }
+    .bar-stick.spend-today {
+      background: linear-gradient(180deg, #c7d2fe, #6366f1);
+      box-shadow: 0 0 12px rgba(99, 102, 241, 0.5);
+    }
+
+    /* Calorie Pulse Bar Colors */
+    .bar-stick.cal-active {
+      background: linear-gradient(180deg, #34d399, #059669);
+    }
+    .bar-stick.cal-today {
+      background: linear-gradient(180deg, #6ee7b7, #10b981);
+      box-shadow: 0 0 12px rgba(16, 185, 129, 0.5);
+    }
+
+    .bar-day {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .bar-day.today {
+      color: var(--text-primary);
+      font-weight: 800;
+    }
+  </style>
+
+    <style id="lifeos-motion">
+      @keyframes lifeosPageEnter {
+        from { opacity: 0; transform: translateY(12px) scale(0.99); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+      }
+      body > header { animation: lifeosPageEnter 0.35s cubic-bezier(0.22, 1, 0.36, 1) both; }
+      body > main { animation: lifeosPageEnter 0.45s cubic-bezier(0.22, 1, 0.36, 1) 50ms both; }
+      button, a {
+        touch-action: manipulation;
+        transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease, box-shadow 0.2s ease !important;
+      }
+      button:active, a:active { transform: scale(0.96); }
+    </style>
+    </head>
+    
+<body>
+  <main class="container">
+    <!-- Top Bar -->
+    <header class="topbar anim-in" style="--delay: 0ms;">
+      <div class="brand">
+        <div class="logo-badge" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+            <polyline points="2 17 12 22 22 17"></polyline>
+            <polyline points="2 12 12 17 22 12"></polyline>
+          </svg>
+        </div>
+        <div>
+          <h1>LifeOS</h1>
+          <p class="date-sub" id="todayLabel">Loading date...</p>
+        </div>
+      </div>
+
+      <div class="db-pill" id="dbStatusPill">
+        <span class="db-dot" id="dbDot"></span>
+        <span id="dbStatusText">Syncing DB</span>
+      </div>
+    </header>
+
+    <!-- Today at a Glance -->
+    <section class="summary-grid anim-in" style="--delay: 60ms;" aria-label="Daily Overview">
+      <div class="stat-tile">
+        <div class="stat-label">
+          <span>Today Spend</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#818cf8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"></path>
+            <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"></path>
+          </svg>
+        </div>
+        <div class="stat-value" id="todaySpendVal">₹0</div>
+        <div class="stat-foot" id="monthSpendFoot">This month: ₹0</div>
+      </div>
+
+      <div class="stat-tile">
+        <div class="stat-label">
+          <span>Today Intake</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 20v-6M6 20V10M18 20V4"></path>
+          </svg>
+        </div>
+        <div class="stat-value" id="todayCalVal">0 <span style="font-size:13px;font-weight:600;color:#94a3b8;">kcal</span></div>
+        <div class="stat-foot" id="todayProteinFoot">Protein: 0g / 155g</div>
+      </div>
+    </section>
+
+    <div class="section-title anim-in" style="--delay: 110ms;">Workspaces</div>
+
+    <!-- HostelKhata Card -->
+    <a href="./hostelkhata/index.html" class="app-card anim-in" style="--delay: 150ms;">
+      <div class="card-top">
+        <div class="card-identity">
+          <div class="app-icon indigo">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="5" width="20" height="14" rx="3"></rect>
+              <line x1="2" y1="10" x2="22" y2="10"></line>
+            </svg>
+          </div>
+          <div>
+            <h2>HostelKhata</h2>
+            <p>Daily & monthly expense tracker</p>
+          </div>
+        </div>
+        <div class="open-chip" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="9 18 15 12 9 6"></polyline>
+          </svg>
+        </div>
+      </div>
+
+      <div class="card-metrics">
+        <div class="mini-stat">
+          <span>Today</span>
+          <strong id="hkToday">₹0</strong>
+        </div>
+        <div class="mini-stat">
+          <span>This Month</span>
+          <strong id="hkMonth">₹0</strong>
+        </div>
+        <div class="mini-stat">
+          <span>Entries</span>
+          <strong id="hkCount">0</strong>
+        </div>
+      </div>
+
+      <div class="recent-pill">
+        <span class="label" id="hkLatestName">No expenses recorded yet</span>
+        <span class="val" id="hkLatestAmt">—</span>
+      </div>
+    </a>
+
+    <!-- Calorie Tracker Card -->
+    <a href="./calories/index.html" class="app-card anim-in" style="--delay: 210ms;">
+      <div class="card-top">
+        <div class="card-identity">
+          <div class="app-icon emerald">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2c.5 3.5-1.5 5.5-1.5 8.5a3.5 3.5 0 0 0 7 0c0-2-1-3.5-2-5 2.5 1 4.5 3.8 4.5 7A8 8 0 1 1 4 12.5c0-3.2 2-6.2 5-8-.5 1.5-.3 3 .5 4C10 6.5 11.5 4.5 12 2z"></path>
+            </svg>
+          </div>
+          <div>
+            <h2>Calorie Tracker</h2>
+            <p>Macro targets, meals & deficit log</p>
+          </div>
+        </div>
+        <div class="open-chip" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="9 18 15 12 9 6"></polyline>
+          </svg>
+        </div>
+      </div>
+
+      <div class="progress-wrap">
+        <div class="progress-header">
+          <span id="calProgressLabel">0 / 2,200 kcal target</span>
+          <span id="calRemainingLabel">2,200 kcal left</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="calProgressBar"></div>
+        </div>
+      </div>
+
+      <div class="card-metrics">
+        <div class="mini-stat">
+          <span>Protein</span>
+          <strong id="calProtein">0g</strong>
+        </div>
+        <div class="mini-stat">
+          <span>Net vs Maint.</span>
+          <strong id="calDeficit">-0 kcal</strong>
+        </div>
+        <div class="mini-stat">
+          <span>Meals Today</span>
+          <strong id="calMeals">0</strong>
+        </div>
+      </div>
+    </a>
+
+    <div class="section-title anim-in" style="--delay: 260ms;">7-Day Pulse</div>
+
+    <!-- 7-Day Expense Pulse -->
+    <section class="pulse-card anim-in" style="--delay: 300ms;" aria-label="7 Day Expense Trend">
+      <div class="pulse-head">
+        <div class="pulse-title-wrap">
+          <span class="pulse-dot indigo"></span>
+          <h3>7-Day Spend Pulse</h3>
+        </div>
+        <span id="spendPulseAvg">Avg: ₹0/day</span>
+      </div>
+      <div class="bars-row" id="spendPulseBars"></div>
+    </section>
+
+    <!-- 7-Day Calorie Pulse -->
+    <section class="pulse-card anim-in" style="--delay: 360ms;" aria-label="7 Day Calorie Trend">
+      <div class="pulse-head">
+        <div class="pulse-title-wrap">
+          <span class="pulse-dot emerald"></span>
+          <h3>7-Day Calorie Pulse</h3>
+        </div>
+        <span id="pulseAvg">Avg: 0 kcal/day</span>
+      </div>
+      <div class="bars-row" id="pulseBars"></div>
+    </section>
+  </main>
+
+  <script>
+    window.lifeOSDbReady = new Promise((resolve, reject) => {
+      window.__resolveLifeOSDb = resolve;
+      window.__rejectLifeOSDb = reject;
+    });
+  </script>
+  <script type="module" src="./lifeos-db.js"></script>
+  <script>
+    (function () {
+      function localIsoDate(offsetDays = 0) {
+        const d = new Date();
+        d.setDate(d.getDate() + offsetDays);
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+      }
+
+      function formatINR(num) {
+        const val = Math.round(Number(num) || 0);
+        return '₹' + val.toLocaleString('en-IN');
+      }
+
+      function formatCompactINR(num) {
+        const val = Math.round(Number(num) || 0);
+        if (val <= 0) return '';
+        if (val >= 1000) return '₹' + (val / 1000).toFixed(val % 1000 === 0 ? 0 : 1) + 'k';
+        return '₹' + val;
+      }
+
+      function formatCompactKcal(num) {
+        const val = Math.round(Number(num) || 0);
+        if (val <= 0) return '';
+        if (val >= 1000) return (val / 1000).toFixed(1) + 'k';
+        return String(val);
+      }
+
+      function animateValue(el, targetVal, formatter, duration = 450) {
+        if (!el) return;
+        const startVal = Number(el.dataset.curVal || 0);
+        el.dataset.curVal = String(targetVal);
+        if (startVal === targetVal) {
+          el.innerHTML = formatter(targetVal);
+          return;
+        }
+        const startTime = performance.now();
+        function frame(now) {
+          const t = Math.min(1, (now - startTime) / duration);
+          const eased = 1 - Math.pow(1 - t, 3);
+          const current = Math.round(startVal + (targetVal - startVal) * eased);
+          el.innerHTML = formatter(current);
+          if (t < 1) requestAnimationFrame(frame);
+        }
+        requestAnimationFrame(frame);
+      }
+
+      function renderPulseBars(containerId, days, maxVal, activeClass, todayClass, compactFormatter) {
+        const container = document.getElementById(containerId);
+        if (!container) return;
+        container.innerHTML = '';
+
+        const pendingSticks = [];
+
+        for (const d of days) {
+          const col = document.createElement('div');
+          col.className = 'bar-col';
+
+          const valLbl = document.createElement('span');
+          valLbl.className = 'bar-val';
+          valLbl.textContent = compactFormatter(d.val);
+
+          const stick = document.createElement('div');
+          stick.className = 'bar-stick' + (d.isToday ? ` ${todayClass}` : (d.val > 0 ? ` ${activeClass}` : ''));
+          const hPct = d.val > 0 ? Math.max(16, Math.min(100, Math.round((d.val / maxVal) * 100))) : 10;
+          stick.style.height = '6px';
+          pendingSticks.push({ stick, hPct });
+
+          const dayLbl = document.createElement('span');
+          dayLbl.className = 'bar-day' + (d.isToday ? ' today' : '');
+          dayLbl.textContent = d.label;
+
+          col.appendChild(valLbl);
+          col.appendChild(stick);
+          col.appendChild(dayLbl);
+          container.appendChild(col);
+        }
+
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            for (const item of pendingSticks) {
+              item.stick.style.height = `${item.hPct}%`;
+            }
+          });
+        });
+      }
+
+      function updateHeaderDate() {
+        const now = new Date();
+        document.getElementById('todayLabel').textContent = now.toLocaleDateString('en-IN', {
+          weekday: 'long',
+          day: 'numeric',
+          month: 'short',
+          year: 'numeric'
+        });
+      }
+
+      async function refreshDashboard() {
+        updateHeaderDate();
+
+        const dot = document.getElementById('dbDot');
+        const statusText = document.getElementById('dbStatusText');
+
+        let expenses = [];
+        let foodLogs = {};
+        let targets = {};
+
+        try {
+          const db = window.LifeOSDB || await window.lifeOSDbReady;
+          await db.ready;
+
+          dot.classList.add('ready');
+          statusText.textContent = db.isSQLite ? 'SQLite Active' : 'Local Mode';
+
+          [expenses, foodLogs, targets] = await Promise.all([
+            db.loadExpenses(),
+            db.loadFoodLogs(),
+            db.loadTargets()
+          ]);
+        } catch (err) {
+          console.error('Dashboard load fallback:', err);
+          statusText.textContent = 'Offline Cache';
+          try {
+            expenses = JSON.parse(localStorage.getItem('hostel_khata_expenses_v1') || '[]');
+            foodLogs = JSON.parse(localStorage.getItem('dcdt_logs_v9') || '{}');
+            targets = JSON.parse(localStorage.getItem('dcdt_targets_v10') || '{}');
+          } catch (_) {}
+        }
+
+        const today = localIsoDate(0);
+        const monthPrefix = today.slice(0, 7);
+
+        // 1. HostelKhata Metrics & Daily Map
+        const safeExpenses = Array.isArray(expenses) ? expenses : [];
+        let todaySpend = 0;
+        let monthSpend = 0;
+        const spendByDate = {};
+
+        for (const item of safeExpenses) {
+          const amt = Number(item?.amount) || 0;
+          const d = String(item?.date || '');
+          if (d) spendByDate[d] = (spendByDate[d] || 0) + amt;
+          if (d === today) todaySpend += amt;
+          if (d.startsWith(monthPrefix)) monthSpend += amt;
+        }
+
+        animateValue(document.getElementById('todaySpendVal'), Math.round(todaySpend), v => formatINR(v));
+        document.getElementById('monthSpendFoot').textContent = `This month: ${formatINR(monthSpend)}`;
+        document.getElementById('hkToday').textContent = formatINR(todaySpend);
+        document.getElementById('hkMonth').textContent = formatINR(monthSpend);
+        document.getElementById('hkCount').textContent = String(safeExpenses.length);
+
+        if (safeExpenses.length > 0) {
+          const sorted = [...safeExpenses].sort((a, b) => (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0));
+          const latest = sorted[0];
+          document.getElementById('hkLatestName').textContent = `Latest: ${latest.name || 'Expense'}`;
+          document.getElementById('hkLatestAmt').textContent = formatINR(latest.amount);
+        } else {
+          document.getElementById('hkLatestName').textContent = 'No expenses recorded yet';
+          document.getElementById('hkLatestAmt').textContent = '—';
+        }
+
+        // 7-Day Spend Pulse
+        const spendDays = [];
+        let spendSum7 = 0;
+        for (let i = -6; i <= 0; i++) {
+          const iso = localIsoDate(i);
+          const val = Math.round(spendByDate[iso] || 0);
+          spendSum7 += val;
+          const label = new Date(iso + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'narrow' });
+          spendDays.push({ iso, val, label, isToday: i === 0 });
+        }
+        const maxSpend = Math.max(...spendDays.map(d => d.val), 100);
+        renderPulseBars('spendPulseBars', spendDays, maxSpend, 'spend-active', 'spend-today', formatCompactINR);
+        document.getElementById('spendPulseAvg').textContent = `Avg: ${formatINR(spendSum7 / 7)}/day`;
+
+        // 2. Calorie Tracker Metrics
+        const bw = Number(targets?.bodyWeight) || 97;
+        const protMult = Number(targets?.proteinMultiplier) || 1.6;
+        const dailyTarget = Number(targets?.target) || 2200;
+        const maintenance = Number(targets?.maintenance) || 2710;
+        const proteinGoal = Math.round(bw * protMult);
+
+        const todayFoods = Array.isArray(foodLogs?.[today]) ? foodLogs[today] : [];
+        let todayCals = 0;
+        let todayProtein = 0;
+
+        for (const f of todayFoods) {
+          todayCals += Number(f?.calories) || 0;
+          todayProtein += Number(f?.protein) || 0;
+        }
+
+        todayCals = Math.round(todayCals);
+        todayProtein = Math.round(todayProtein);
+
+        animateValue(
+          document.getElementById('todayCalVal'),
+          todayCals,
+          v => `${v.toLocaleString('en-IN')} <span style="font-size:13px;font-weight:600;color:#94a3b8;">kcal</span>`
+        );
+        document.getElementById('todayProteinFoot').textContent = `Protein: ${todayProtein}g / ${proteinGoal}g`;
+
+        const pct = Math.min(100, Math.round((todayCals / Math.max(1, dailyTarget)) * 100));
+        const bar = document.getElementById('calProgressBar');
+        bar.style.width = `${pct}%`;
+        bar.classList.toggle('over', todayCals > dailyTarget);
+
+        const diffTarget = dailyTarget - todayCals;
+        document.getElementById('calProgressLabel').textContent =
+          `${todayCals.toLocaleString('en-IN')} / ${dailyTarget.toLocaleString('en-IN')} kcal`;
+        document.getElementById('calRemainingLabel').textContent =
+          diffTarget >= 0
+            ? `${diffTarget.toLocaleString('en-IN')} kcal left`
+            : `${Math.abs(diffTarget).toLocaleString('en-IN')} kcal over`;
+
+        document.getElementById('calProtein').textContent = `${todayProtein}g / ${proteinGoal}g`;
+
+        const netMaint = todayCals - maintenance;
+        const netEl = document.getElementById('calDeficit');
+        netEl.textContent = `${netMaint <= 0 ? '' : '+'}${netMaint.toLocaleString('en-IN')} kcal`;
+        netEl.style.color = netMaint <= 0 ? '#34d399' : '#fbbf24';
+
+        document.getElementById('calMeals').textContent = String(todayFoods.length);
+
+        // 7-Day Calorie Pulse
+        const calDays = [];
+        let sum7 = 0;
+        let activeDays = 0;
+
+        for (let i = -6; i <= 0; i++) {
+          const iso = localIsoDate(i);
+          const list = Array.isArray(foodLogs?.[iso]) ? foodLogs[iso] : [];
+          const val = Math.round(list.reduce((acc, item) => acc + (Number(item?.calories) || 0), 0));
+          if (val > 0) {
+            sum7 += val;
+            activeDays++;
+          }
+          const label = new Date(iso + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'narrow' });
+          calDays.push({ iso, val, label, isToday: i === 0 });
+        }
+
+        const maxCal = Math.max(dailyTarget, ...calDays.map(d => d.val), 1);
+        renderPulseBars('pulseBars', calDays, maxCal, 'cal-active', 'cal-today', formatCompactKcal);
+
+        const avg7 = activeDays > 0 ? Math.round(sum7 / activeDays) : 0;
+        document.getElementById('pulseAvg').textContent = `Avg: ${avg7.toLocaleString('en-IN')} kcal/day`;
+      }
+
+      window.addEventListener('DOMContentLoaded', refreshDashboard);
+      window.addEventListener('pageshow', refreshDashboard);
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) refreshDashboard();
+      });
+    })();
+  </script>
+
+    <script>
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch(err => console.log('SW registration failed:', err));
+        });
+      }
+    </script>
+    </body>
+    
+</html>
